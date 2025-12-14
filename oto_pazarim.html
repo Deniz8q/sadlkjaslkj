@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>2. El Oto Pazarı - YENİ ÖZELLİKLER</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <style>
+        /* Tasarım stilleri */
+        body { background-color: #f4f4f4; padding-top: 0; }
+        .kart img { 
+            height: 180px; 
+            object-fit: cover; 
+            border-top-left-radius: var(--bs-border-radius);
+            border-top-right-radius: var(--bs-border-radius);
+        }
+        .kart {
+            transition: transform 0.2s;
+            cursor: pointer;
+        }
+        .kart:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15) !important;
+        }
+        .fiyat {
+            color: #e74c3c;
+            font-size: 1.4rem;
+        }
+        /* Yeni: Yıl ve KM bilgileri için stil */
+        .ek-bilgi {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            background-color: #ecf0f1;
+            padding: 3px 8px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm sticky-top">
+    <div class="container">
+        <a class="navbar-brand fw-bold" href="#" onclick="listeyiGoster()">
+            <span class="text-warning me-2">DENİZ-AUTO</span>PAZARIM
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="#" onclick="listeyiGoster()">Tüm İlanlar</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="hakkimizda.html">Hakkımızda</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="iletisim.html">İletişim</a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+
+<div class="container mt-5">
+
+    <div id="anasayfa-ekran">
+        
+        <div class="p-5 text-center bg-white rounded-3 shadow mb-5">
+            <h1 class="text-primary display-5 fw-bold">Hayalinizdeki Arabaya Ulaşın.</h1>
+            <p class="col-lg-8 mx-auto lead text-muted">
+                Binlerce güncel ilan arasından aradığınızı bulun veya aracınızı saniyeler içinde satışa çıkarın!
+            </p>
+            <a href="#ilanEkleFormu" class="btn btn-warning btn-lg px-4 gap-3 fw-bold">Hemen İlan Ver!</a>
+        </div>
+
+        <div class="p-4 mb-5 border rounded bg-light" id="ilanEkleFormu">
+            <h4 class="mb-3 text-center">Yeni İlan Girişi</h4>
+            <div class="row g-3">
+                <div class="col-md-2">
+                    <input class="form-control" type="text" id="markaInput" placeholder="Marka">
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" type="text" id="modelInput" placeholder="Model">
+                </div>
+                <div class="col-md-1">
+                    <input class="form-control" type="number" id="yilInput" placeholder="Yıl" min="1900" max="2025">
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" type="number" id="kmInput" placeholder="KM">
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" type="number" id="fiyatInput" placeholder="Fiyat (TL)">
+                </div>
+                <div class="col-md-2">
+                    <input class="form-control" type="text" id="resimInput" placeholder="Resim URL'si" value="https://fakeimg.pl/600x400/3498db/ffffff?text=Yeni_Ilan">
+                </div>
+                <div class="col-md-1 d-grid">
+                    <button class="btn btn-primary" onclick="ilanEkle()">Ver</button>
+                </div>
+            </div>
+        </div>
+        
+        <h2 class="mb-3">Arama ve Filtreleme 🔎</h2>
+        <div class="p-3 mb-4 border rounded shadow-sm bg-white d-flex flex-wrap gap-3">
+            <input class="form-control" type="text" id="aramaInput" placeholder="Marka veya Model Ara..." onkeyup="filtreleVeCiz()">
+            <select class="form-select w-auto" id="markaSecimi" onchange="filtreleVeCiz()">
+                <option value="">Tüm Markalar</option>
+            </select>
+            <select class="form-select w-auto" id="fiyatSecimi" onchange="filtreleVeCiz()">
+                <option value="">Tüm Fiyatlar</option>
+                <option value="500000">500.000 TL Altı</option>
+                <option value="1000000">1.000.000 TL Altı</option>
+                <option value="1500000">1.500.000 TL Altı</option>
+            </select>
+        </div>
+
+        <h2 class="mb-4">Tüm İlanlarımız</h2>
+        
+        <div class="row row-cols-1 row-cols-md-3 g-4" id="arabaKutusu">
+        </div>
+    </div>
+
+    <div id="detay-ekran" style="display: none;">
+        <a href="#" onclick="listeyiGoster()" class="btn-geri mb-3 text-decoration-none fw-bold text-primary">&larr; Listeye Dön</a>
+        
+        <div id="detayIcerik" class="card shadow p-4">
+        </div>
+    </div>
+</div>
+
+<footer class="bg-dark text-white-50 mt-5 pt-4 pb-2">
+    <div class="container text-center">
+        <p>&copy; 2025 Auto Pazarım. Tüm hakları saklıdır.</p>
+    </div>
+</footer>
+
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+    // 1. VERİ DEPOSU (YIL VE KM ALANLARI EKLENDİ)
+    let arabaListesi = [
+        { id: 1, marka: "BMW", model: "320i", fiyat: 1500000, yil: 2020, km: 45000, resimUrl: "https://fakeimg.pl/300x200/2c3e50/ffffff?text=BMW_320i" },
+        { id: 2, marka: "Mercedes", model: "C200", fiyat: 1750000, yil: 2022, km: 18000, resimUrl: "https://fakeimg.pl/300x200/2ecc71/ffffff?text=Mercedes_C200" },
+        { id: 3, marka: "Fiat", model: "Egea", fiyat: 800000, yil: 2018, km: 125000, resimUrl: "https://fakeimg.pl/300x200/f1c40f/333333?text=Fiat_Egea" },
+        { id: 4, marka: "Honda", model: "Civic", fiyat: 1200000, yil: 2023, km: 1000, resimUrl: "https://fakeimg.pl/300x200/e74c3c/ffffff?text=Honda_Civic" },
+    ];
+    let nextId = arabaListesi.length + 1;
+
+    document.addEventListener("DOMContentLoaded", () => {
+        markaSecenekleriniDoldur();
+        filtreleVeCiz();
+    });
+    
+    // --- MARKA SEÇENEKLERİNİ DOLDURMA (Aynı) ---
+    function markaSecenekleriniDoldur() {
+        const markalar = [...new Set(arabaListesi.map(araba => araba.marka))].sort(); 
+        const selectElement = document.getElementById('markaSecimi');
+        selectElement.querySelectorAll('option:not([value=""])').forEach(option => option.remove());
+        
+        markalar.forEach(marka => {
+            const option = document.createElement('option');
+            option.value = marka;
+            option.textContent = marka;
+            selectElement.appendChild(option);
+        });
+    }
+
+    // --- FİLTRELEME VE ARAMA MANTIKLARI (Aynı) ---
+    function filtreleVeCiz() {
+        const aramaMetni = document.getElementById('aramaInput').value.toLowerCase();
+        const secilenMarka = document.getElementById('markaSecimi').value;
+        const secilenFiyat = parseInt(document.getElementById('fiyatSecimi').value);
+
+        let filtrelenmisListe = arabaListesi.filter(araba => {
+            let eslesme = true;
+
+            if (aramaMetni) {
+                const markaModel = `${araba.marka} ${araba.model}`.toLowerCase();
+                if (!markaModel.includes(aramaMetni)) { eslesme = false; }
+            }
+            if (secilenMarka && araba.marka !== secilenMarka) { eslesme = false; }
+            if (secilenFiyat && araba.fiyat >= secilenFiyat) { eslesme = false; }
+
+            return eslesme;
+        });
+
+        listeyiCiz(filtrelenmisListe);
+    }
+    
+    // --- LİSTELEME (READ) - KART TASARIMI GÜNCELLENDİ ---
+    function listeyiCiz(liste = arabaListesi) {
+        const kutu = document.getElementById('arabaKutusu');
+        kutu.innerHTML = "";
+        
+        if (liste.length === 0) {
+            kutu.innerHTML = `<div class="col-12"><p class="alert alert-warning">Seçtiğiniz kriterlere uygun ilan bulunamadı.</p></div>`;
+            return;
+        }
+
+        liste.forEach(araba => {
+            // KM ve Fiyat formatlama
+            const formattedKm = araba.km ? araba.km.toLocaleString('tr-TR') : 'N/A';
+            const formattedFiyat = araba.fiyat ? araba.fiyat.toLocaleString('tr-TR') : 'N/A';
+            
+            const html = `
+                <div class="col">
+                    <div class="card h-100 shadow kart" onclick="detayGoster(${araba.id})">
+                        <img src="${araba.resimUrl || 'https://fakeimg.pl/300x200/cccccc/000000?text=Resim_Yok'}" class="card-img-top" alt="${araba.marka}">
+                        <div class="card-body">
+                            <h5 class="card-title text-center mb-3">${araba.marka} ${araba.model}</h5>
+                            
+                            <div class="d-flex justify-content-around mb-3">
+                                <span class="ek-bilgi">Yıl: <strong>${araba.yil || 'N/A'}</strong></span>
+                                <span class="ek-bilgi">KM: <strong>${formattedKm}</strong></span>
+                            </div>
+
+                            <p class="card-text text-center fw-bold fiyat">${formattedFiyat} TL</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            kutu.innerHTML += html;
+        });
+    }
+
+    // --- İLAN EKLEME (CREATE) - YIL ve KM EKLENDİ ---
+    function ilanEkle() {
+        const marka = document.getElementById('markaInput').value.trim();
+        const model = document.getElementById('modelInput').value.trim();
+        const yil = parseInt(document.getElementById('yilInput').value);
+        const km = parseInt(document.getElementById('kmInput').value);
+        const fiyat = parseInt(document.getElementById('fiyatInput').value);
+        const resimUrl = document.getElementById('resimInput').value.trim();
+
+        if (!marka || !model || isNaN(fiyat) || !resimUrl || isNaN(yil) || isNaN(km)) {
+            alert("Lütfen tüm alanları geçerli değerlerle doldurun (Yıl ve KM dahil).");
+            return;
+        }
+
+        const yeniAraba = {
+            id: nextId++,
+            marka: marka,
+            model: model,
+            fiyat: fiyat,
+            yil: yil,
+            km: km,
+            resimUrl: resimUrl,
+        };
+
+        arabaListesi.push(yeniAraba);
+        
+        markaSecenekleriniDoldur(); 
+        filtreleVeCiz(); 
+        
+        // Inputları temizle
+        document.getElementById('markaInput').value = "";
+        document.getElementById('modelInput').value = "";
+        document.getElementById('yilInput').value = "";
+        document.getElementById('kmInput').value = "";
+        document.getElementById('fiyatInput').value = "";
+        document.getElementById('resimInput').value = "https://fakeimg.pl/600x400/3498db/ffffff?text=Yeni_Ilan";
+    }
+
+    // --- İLAN SİLME (DELETE) (Aynı) ---
+    function ilanSil(id) {
+        if (!confirm("Bu ilanı silmek istediğinizden emin misiniz?")) { return; }
+        
+        arabaListesi = arabaListesi.filter(araba => araba.id !== id);
+        
+        listeyiGoster(); 
+        
+        markaSecenekleriniDoldur();
+        filtreleVeCiz(); 
+    }
+
+    // --- İLAN GÜNCELLEME (UPDATE) FONKSİYONLARI - YIL ve KM EKLENDİ ---
+
+    function duzenleFormunuGoster(id) {
+        const araba = arabaListesi.find(a => a.id === id);
+        if (!araba) return;
+
+        const formHTML = `
+            <h2 class="mb-4">İlanı Düzenle (#${araba.id})</h2>
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label">Marka</label>
+                    <input class="form-control" type="text" id="duzenleMarka" value="${araba.marka}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Model</label>
+                    <input class="form-control" type="text" id="duzenleModel" value="${araba.model}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">Yıl</label>
+                    <input class="form-control" type="number" id="duzenleYil" value="${araba.yil}">
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">KM</label>
+                    <input class="form-control" type="number" id="duzenleKm" value="${araba.km}">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Fiyat (TL)</label>
+                    <input class="form-control" type="number" id="duzenleFiyat" value="${araba.fiyat}">
+                </div>
+                <div class="col-md-12">
+                    <label class="form-label">Resim URL</label>
+                    <input class="form-control" type="text" id="duzenleResimUrl" value="${araba.resimUrl || ''}">
+                </div>
+                <div class="col-12 mt-4">
+                    <button class="btn btn-success btn-lg me-2" onclick="ilanGuncelle(${araba.id})">Değişiklikleri Kaydet</button>
+                    <button class="btn btn-secondary btn-lg" onclick="detayGoster(${araba.id})">İptal</button>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('detayIcerik').innerHTML = formHTML;
+    }
+
+    function ilanGuncelle(id) {
+        const arabaIndex = arabaListesi.findIndex(araba => araba.id === id);
+        
+        if (arabaIndex === -1) return;
+
+        const yeniMarka = document.getElementById('duzenleMarka').value.trim();
+        const yeniModel = document.getElementById('duzenleModel').value.trim();
+        const yeniYil = parseInt(document.getElementById('duzenleYil').value);
+        const yeniKm = parseInt(document.getElementById('duzenleKm').value);
+        const yeniFiyat = parseInt(document.getElementById('duzenleFiyat').value);
+        const yeniResimUrl = document.getElementById('duzenleResimUrl').value.trim();
+
+        if (!yeniMarka || !yeniModel || isNaN(yeniFiyat) || !yeniResimUrl || isNaN(yeniYil) || isNaN(yeniKm)) {
+            alert("Lütfen tüm alanları geçerli değerlerle doldurun.");
+            return;
+        }
+
+        // Listeyi güncelle
+        arabaListesi[arabaIndex].marka = yeniMarka;
+        arabaListesi[arabaIndex].model = yeniModel;
+        arabaListesi[arabaIndex].fiyat = yeniFiyat;
+        arabaListesi[arabaIndex].yil = yeniYil;
+        arabaListesi[arabaIndex].km = yeniKm;
+        arabaListesi[arabaIndex].resimUrl = yeniResimUrl;
+
+        alert(`İlan #${id} başarıyla güncellendi!`);
+        
+        detayGoster(id); 
+        markaSecenekleriniDoldur(); 
+        filtreleVeCiz(); 
+    }
+
+    // --- DETAY GÖSTERME (READ - TEK İLAN) - YIL ve KM EKLENDİ ---
+    
+    function detayGoster(id) {
+        const araba = arabaListesi.find(a => a.id === id);
+        
+        if (!araba) return;
+        const formattedKm = araba.km ? araba.km.toLocaleString('tr-TR') : 'N/A';
+        const formattedFiyat = araba.fiyat ? araba.fiyat.toLocaleString('tr-TR') : 'N/A';
+
+        const detayHTML = `
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <img src="${araba.resimUrl || 'https://fakeimg.pl/600x400/cccccc/000000?text=Resim_Yok'}" class="img-fluid rounded" alt="${araba.marka}">
+                </div>
+                <div class="col-md-6">
+                    <h2 class="display-5">${araba.marka} ${araba.model}</h2>
+                    <h3 class="fw-bold fiyat my-3">${formattedFiyat} TL</h3>
+                    
+                    <ul class="list-group list-group-flush mb-4">
+                        <li class="list-group-item"><strong>Üretim Yılı:</strong> <span class="float-end">${araba.yil || 'N/A'}</span></li>
+                        <li class="list-group-item"><strong>Kilometre:</strong> <span class="float-end">${formattedKm} KM</span></li>
+                        <li class="list-group-item"><strong>Resim URL:</strong> <span class="float-end text-truncate">${araba.resimUrl}</span></li>
+                        <li class="list-group-item"><strong>İlan No:</strong> <span class="float-end">#${araba.id}</span></li>
+                    </ul>
+
+                    <button class="btn btn-warning btn-lg w-100 mb-2" onclick="duzenleFormunuGoster(${araba.id})">İlanı Düzenle</button>
+                    <button class="btn btn-success btn-lg w-100 mb-2">Satıcıyla İletişime Geç</button>
+                    <button class="btn btn-danger btn-lg w-100" onclick="ilanSil(${araba.id})">İlanı Sil</button> 
+                </div>
+            </div>
+        `;
+        
+        document.getElementById('detayIcerik').innerHTML = detayHTML;
+        document.getElementById('anasayfa-ekran').style.display = 'none';
+        document.getElementById('detay-ekran').style.display = 'block';
+    }
+
+    // --- Detaydan anasayfaya döner (Aynı) ---
+    function listeyiGoster() {
+        document.getElementById('anasayfa-ekran').style.display = 'block';
+        document.getElementById('detay-ekran').style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
